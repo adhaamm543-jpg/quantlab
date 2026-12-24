@@ -8,6 +8,8 @@ REQUIRED_COLUMNS = ("open", "high", "low", "close", "volume")
 
 def validate_ohlcv(frame: pd.DataFrame) -> pd.DataFrame:
     """Return a normalized OHLCV copy or raise ValueError for invalid data."""
+    if frame.empty:
+        raise ValueError("OHLCV data cannot be empty")
     missing = [column for column in REQUIRED_COLUMNS if column not in frame.columns]
     if missing:
         raise ValueError(f"Missing required OHLCV columns: {missing}")
