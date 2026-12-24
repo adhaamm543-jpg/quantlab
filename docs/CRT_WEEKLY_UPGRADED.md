@@ -1,10 +1,10 @@
 # CRT Weekly Upgraded — Research Record
 
-**Status:** Archived research hypothesis; not approved for live trading.  
+**Status:** Implemented in QuantLab; reported historical performance remains unverified; not approved for live trading.  
 **Recorded:** 2026-12-25  
 **Reported backtest window:** 2020–2026 (exact start/end timestamps and bar convention not supplied).  
 **Reported parameter:** BUF = 0.5% (meaning and implementation not yet documented).  
-**Reported timeframe:** Weekly (inferred from strategy name; confirm from source code).
+**Timeframe:** Weekly W-FRI bars, as specified by the supplied source code.
 
 ## 1. Reported continuous backtest results
 
@@ -48,9 +48,9 @@ These are descriptive comparisons only. They do not establish a persistent stati
 
 This is a historical paper-watchlist snapshot, not a current signal list. Prices and states must be refreshed before any analysis or use.
 
-## 3. Strategy mechanics — not yet specified
+## 3. Strategy mechanics — recovered from the supplied source code
 
-The available summary does **not** define the actual CRT setup or its full rules. Do not infer or silently fill in any of the following:
+The supplied source code now defines the following calculation. QuantLab preserves the original Colab file and provides a reusable implementation in `src/quantlab/strategies/crt_weekly.py` plus the `quantlab-crt-weekly` CLI.
 
 - Exact meaning and calculation of CRT.
 - Candle/timeframe construction and signal confirmation timing.
@@ -64,7 +64,26 @@ The available summary does **not** define the actual CRT setup or its full rules
 - Universe selection rules and treatment of delisted securities.
 - Data vendor, timezone, adjustment policy, and exact test dates.
 
-**Required source:** preserve and attach the original strategy/backtest code and configuration before implementing this strategy in QuantLab.
+**Source status:** the original source is preserved at `src/quantlab/strategies/crt_weekly_upgraded.py`; the reusable module and CLI are implemented. The raw data snapshot, immutable run configuration, trade ledger and original equity curve are still required for reproduction.
+
+
+
+### Implemented calculation
+
+- Universe: NVDA, AAPL, MSFT, AMZN, TSLA, AVGO, AMD and COST; SPY is the benchmark.
+- Daily adjusted OHLC data is aggregated into W-FRI weekly bars.
+- Prior weekly close: `close_w.shift(1)`.
+- Reference high/low: weekly high/low shifted by two bars.
+- Midpoint: half the sum of that reference high and low.
+- Exit floor: rolling two-week minimum low, shifted by two bars.
+- Entry: prior weekly close exceeds reference high by the configured buffer (0.5% by default) and is above the midpoint.
+- Exit: prior weekly close is below the two-week exit floor.
+- State persists until a new entry or exit event.
+- Portfolio return: arithmetic mean of each stock's weekly close-to-close return multiplied by its active signal.
+- Switch cost: average switch count across the fixed stock universe multiplied by the fee rate; initial active positions are charged proportionally.
+- SPY benchmark: buy-and-hold price ratio with one initial fee.
+
+This reproduces the source script's arithmetic, not a fill-level multi-asset cash ledger. It does not model per-symbol cash balances or execution at weekly opens. See [CRT Weekly QuantLab integration](CRT_WEEKLY_INTEGRATION.md) for the explicit modeling caveat and run instructions.
 
 ## 4. Validation plan
 
@@ -92,4 +111,4 @@ The supplied report is promising on its face: higher reported return and CAGR wi
 - Trade ledger and equity curve.
 - Definition of each watchlist column.
 
-Once these are available, implement the strategy as a separate, reproducible QuantLab module and add tests without changing the existing MA89 baseline.
+The separate QuantLab module and automated tests now exist. Once the same raw data snapshot and run artifacts are available, reproduce the reported metrics and reconcile any differences without changing the preserved source rules.
