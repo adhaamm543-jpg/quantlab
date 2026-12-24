@@ -29,7 +29,6 @@ def run_backtest(
     if target_position.isna().any() or not target_position.isin([0, 1]).all():
         raise ValueError("target_position must contain only 0 and 1")
 
-    cost_rate = (commission_bps + slippage_bps) / 10_000.0
     cash = float(initial_cash)
     units = 0.0
     rows: list[dict] = []
@@ -39,7 +38,6 @@ def run_backtest(
     for i, timestamp in enumerate(data.index):
         bar = data.iloc[i]
         desired = float(target_position.iloc[i - 1]) if i > 0 else 0.0
-        equity_at_open = cash + units * float(bar["open"])
         current_exposure = 1.0 if units > 0 else 0.0
 
         if desired != current_exposure:
@@ -50,7 +48,7 @@ def run_backtest(
                 fee = notional * commission_bps / 10_000.0
                 cash -= notional + fee
                 units = quantity
-                entry = {"timestamp": timestamp, "price": execution_price, "quantity": quantity}
+                entry = {"timestamp": timestamp, "price": execution_price, "quantity": quantity, "entry_fee": fee}
             else:
                 execution_price = float(bar["open"]) * (1.0 - slippage_bps / 10_000.0)
                 notional = units * execution_price
@@ -63,8 +61,8 @@ def run_backtest(
                         "entry_price": entry["price"],
                         "exit_price": execution_price,
                         "quantity": entry["quantity"],
-                        "pnl": (execution_price - entry["price"]) * entry["quantity"] - fee,
-                        "return_pct": (execution_price / entry["price"] - 1.0) * 100.0,
+                        "pnl": (execution_price - entry["price"]) * entry["quantity"] - entry["entry_fee"] - fee,
+                        "return_pct": ((execution_price - entry["price"]) * entry["quantity"] - entry["entry_fee"] - fee) / (entry["price"] * entry["quantity"]) * 100.0,
                     })
                 units = 0.0
                 entry = None
