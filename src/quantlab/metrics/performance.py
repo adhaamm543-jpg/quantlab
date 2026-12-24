@@ -22,7 +22,7 @@ def summarize_performance(
     volatility = float(returns.std(ddof=1) * np.sqrt(periods_per_year)) if len(returns) > 1 else 0.0
     daily_std = float(returns.std(ddof=1)) if len(returns) > 1 else 0.0
     sharpe = float(returns.mean() / daily_std * np.sqrt(periods_per_year)) if daily_std > 0 else 0.0
-    trade_count = int(len(trades)) if trades is not None else 0
+    trade_count = len(trades) if trades is not None else 0
     win_rate = float((trades["pnl"] > 0).mean()) if trade_count and "pnl" in trades else 0.0
     return {
         "total_return": total_return,
