@@ -41,6 +41,10 @@ QuantLab is a Python project for testing systematic trading hypotheses with expl
 
 The MA89 rule is an initial research hypothesis, not a validated edge. Results must be compared with buy-and-hold and evaluated across instruments, market regimes, and a separate out-of-sample period.
 
+## Additional research records
+
+- [CRT Weekly Upgraded — reported 2020–2026 results, paper-watchlist snapshot, missing rule definitions, and validation checklist](docs/CRT_WEEKLY_UPGRADED.md). This is a documentation record only; the strategy has not yet been implemented or independently reproduced.
+
 ## Quick start
 
 Python 3.11+.
