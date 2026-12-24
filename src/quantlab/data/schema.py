@@ -16,7 +16,7 @@ def validate_ohlcv(frame: pd.DataFrame) -> pd.DataFrame:
 
     data = frame.loc[:, REQUIRED_COLUMNS].copy()
     if not isinstance(data.index, pd.DatetimeIndex):
-        raise ValueError("OHLCV index must be a DatetimeIndex")
+        raise TypeError("OHLCV index must be a DatetimeIndex")
     if data.index.has_duplicates:
         raise ValueError("OHLCV index contains duplicate timestamps")
     if not data.index.is_monotonic_increasing:
