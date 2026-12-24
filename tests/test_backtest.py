@@ -23,6 +23,7 @@ def test_signal_executes_on_next_bar_and_finishes_flat():
     assert curve.iloc[1]["position"] == 1.0
     assert curve.iloc[-1]["position"] == 0.0
     assert len(trades) == 1
+    assert trades.iloc[0]["pnl"] == pytest.approx(curve.iloc[-1]["equity"] - 1000.0)
 
 
 def test_short_positions_are_rejected():
