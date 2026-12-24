@@ -23,7 +23,7 @@ A strategy can remain useful if it does not beat SPY's raw CAGR but materially i
 
 | Strategy | Evidence currently available | Initial status | Next action |
 |---|---|---|---|
-| CRT Weekly Upgraded (BUF 0.5%) | Owner-supplied 2020–2026 summary: CAGR 20.37%, total return 263.16%, max DD 24.63%, Calmar 0.83; SPY comparison reported as 13.93% CAGR, 147.69% total return, 31.83% max DD, Calmar 0.44 | **Promising, unverified** | Obtain original source, exact data/configuration, equity curve and trade ledger; reproduce before any pass decision |
+| CRT Weekly Upgraded (BUF 0.5%) | Original source preserved; reusable weekly multi-asset module, CLI and unit tests implemented. Owner-supplied 2020–2026 summary remains unreproduced. | **Implemented; performance unverified** | Run on the exact original data/configuration; reconcile equity curve, switches and benchmark convention; then evaluate holdout and risk metrics |
 | MA89 High/Low Channel (4H baseline) | Implemented in QuantLab; no strategy performance result supplied in the repository record | **Not evaluated** | Run against SPY buy-and-hold using identical dates and costs; calculate all acceptance metrics |
 | IFVG long-only (4H) | Planned for SPY, QQQ, DIA and GLD; prior run did not execute because required CSV filenames were missing (SPY.csv, QQQ.csv, DIA.csv, GLD.csv) | **Not tested** | Supply correctly named, validated 4H files; rerun with predeclared execution/cost assumptions |
 
@@ -38,7 +38,7 @@ A strategy can remain useful if it does not beat SPY's raw CAGR but materially i
 | Maximum drawdown | 24.63% | 31.83% |
 | Calmar | 0.83 | 0.44 |
 
-The reported figures suggest that CRT clears the preliminary CAGR and drawdown thresholds. They do **not** establish a pass: Sharpe and profit factor are unavailable, dividend treatment and exact dates are unconfirmed, the 443 switches are not reconciled to a trade ledger, and the original rules/code/data are not yet attached. The apparent SPY comparison must also be checked for identical dates, cash exposure, and total-return treatment.
+The reported figures suggest that CRT clears the preliminary CAGR and drawdown thresholds. They do **not** establish a pass: Sharpe and profit factor are unavailable, dividend treatment and exact dates are unconfirmed, the 443 switches are not reconciled to a trade ledger, and the original code is now attached and implemented, but the raw data/configuration, exact equity curve and a reconciled trade ledger are still missing. The apparent SPY comparison must also be checked for identical dates, cash exposure, and total-return treatment.
 
 ## 3. Fair benchmark protocol
 
