@@ -89,8 +89,8 @@ def run_backtest(
                 "entry_price": entry["price"],
                 "exit_price": execution_price,
                 "quantity": entry["quantity"],
-                "pnl": (execution_price - entry["price"]) * entry["quantity"] - fee,
-                "return_pct": (execution_price / entry["price"] - 1.0) * 100.0,
+                "pnl": (execution_price - entry["price"]) * entry["quantity"] - entry["entry_fee"] - fee,
+                "return_pct": ((execution_price - entry["price"]) * entry["quantity"] - entry["entry_fee"] - fee) / (entry["price"] * entry["quantity"]) * 100.0,
             })
         rows[-1]["cash"] = cash
         rows[-1]["units"] = 0.0
