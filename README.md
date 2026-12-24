@@ -43,6 +43,7 @@ The MA89 rule is an initial research hypothesis, not a validated edge. Results m
 
 ## Additional research records
 
+- [SPY Benchmark Review — acceptance gates and triage of CRT, MA89, and IFVG](docs/SPY_BENCHMARK_REVIEW.md). This is the project-wide comparison standard; missing evidence is classified as not evaluated.
 - [CRT Weekly Upgraded — reported 2020–2026 results, paper-watchlist snapshot, missing rule definitions, and validation checklist](docs/CRT_WEEKLY_UPGRADED.md). This is a documentation record only; the strategy has not yet been implemented or independently reproduced.
 
 ## Quick start
