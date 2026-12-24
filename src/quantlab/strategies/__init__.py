@@ -1,0 +1,1 @@
+"""Deterministic strategy rules."""
