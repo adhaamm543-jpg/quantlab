@@ -28,7 +28,7 @@ def _normalize_panel(frame: pd.DataFrame, name: str) -> pd.DataFrame:
     if frame.empty:
         raise ValueError(f"{name} data cannot be empty")
     if not isinstance(frame.index, pd.DatetimeIndex):
-        raise ValueError(f"{name} index must be a DatetimeIndex")
+        raise TypeError(f"{name} index must be a DatetimeIndex")
     if frame.index.has_duplicates or not frame.index.is_monotonic_increasing:
         raise ValueError(f"{name} index must be unique and sorted ascending")
     data = frame.copy()
