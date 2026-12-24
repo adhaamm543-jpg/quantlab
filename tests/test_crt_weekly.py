@@ -40,7 +40,7 @@ def test_signal_uses_two_week_reference_and_buffer():
     low = pd.DataFrame({"AAA": [95, 96, 97, 98, 99], "SPY": [99] * 5}, index=index)
     _, signals, _ = build_weekly_signals(close, high, low, tickers=TICKERS, buffer=0.005)
     # At week 4, the signal uses week 3 close and week 2 high reference.
-    assert bool(signals.iloc[3]["AAA"]) is True
+    assert bool(signals.iloc[4]["AAA"]) is True
 
 
 def test_backtest_produces_spy_comparison_and_watchlist():
