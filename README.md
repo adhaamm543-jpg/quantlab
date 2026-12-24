@@ -2,14 +2,14 @@
 
 **A reproducible, research-first quantitative trading laboratory.**
 
-QuantLab is a Python project for testing systematic trading hypotheses with explicit execution rules, transaction costs, risk metrics, and automated tests. The first implementation focuses on a long-only Moving Average High/Low channel (MA89) on 4-hour bars.
+QuantLab is a Python project for testing systematic trading hypotheses with explicit execution rules, transaction costs, risk metrics, and automated tests. The first implementation focuses on a long-only Moving Average High/Low channel (MA89) on 4-hour bars, alongside a separate multi-asset weekly CRT research module.
 
 > This repository is a research project, not a signal service or automated broker. It makes no claim of profitability. Backtests are not evidence of future returns.
 
 ## Research principles
 
 - **Statistics over intuition:** define rules before testing; report sample size and uncertainty.
-- **No look-ahead:** decisions use completed bars and execute no earlier than the next bar's open.
+- **No look-ahead:** decisions use completed bars and execute no earlier than the next bar's open in the generic single-asset engine.
 - **Long-only:** no short selling, margin, leverage, or borrowed capital.
 - **Costs included:** commission and slippage are configurable.
 - **Risk before return:** track drawdown, volatility, Sharpe ratio, trade count, and win rate.
@@ -24,9 +24,10 @@ QuantLab is a Python project for testing systematic trading hypotheses with expl
 | OHLCV validation | Checks required columns, timestamps, price bounds, missing values, and volume |
 | Indicators | SMA and separate High/Low moving-average channel |
 | MA channel strategy | Long entry above upper channel; exit below lower channel |
-| Backtest engine | Next-bar-open execution, fractional units, commission and slippage |
+| Generic backtest engine | Single-asset, next-bar-open execution, fractional units, commission and slippage |
+| CRT Weekly strategy | Multi-asset weekly signals, original equal-weight return convention, switch costs, and SPY benchmark |
 | Metrics | Total return, CAGR, maximum drawdown, annualized volatility, Sharpe, trade count, win rate |
-| CLI | Run an experiment from a local OHLCV CSV |
+| CLI | Run MA89 from local OHLCV CSV or CRT Weekly from Yahoo Finance data |
 | Tests / CI | Automated tests on pushes and pull requests |
 
 ## Baseline strategy specification
@@ -41,10 +42,26 @@ QuantLab is a Python project for testing systematic trading hypotheses with expl
 
 The MA89 rule is an initial research hypothesis, not a validated edge. Results must be compared with buy-and-hold and evaluated across instruments, market regimes, and a separate out-of-sample period.
 
-## Additional research records
+## CRT Weekly Upgraded
 
-- [SPY Benchmark Review — acceptance gates and triage of CRT, MA89, and IFVG](docs/SPY_BENCHMARK_REVIEW.md). This is the project-wide comparison standard; missing evidence is classified as not evaluated.
-- [CRT Weekly Upgraded — reported 2020–2026 results, paper-watchlist snapshot, missing rule definitions, and validation checklist](docs/CRT_WEEKLY_UPGRADED.md). This is a documentation record only; the strategy has not yet been implemented or independently reproduced.
+- [Original supplied Colab script](src/quantlab/strategies/crt_weekly_upgraded.py) — preserved unchanged.
+- [Reusable QuantLab implementation](src/quantlab/strategies/crt_weekly.py) — weekly signals and portfolio calculation.
+- [Integration and run guide](docs/CRT_WEEKLY_INTEGRATION.md).
+- [Reported results and validation record](docs/CRT_WEEKLY_UPGRADED.md).
+
+Install the optional research dependency and run:
+
+```bash
+pip install -e ".[research,dev]"
+quantlab-crt-weekly
+pytest
+```
+
+The CRT port intentionally preserves the source script's return/cost convention. It is separate from the generic single-asset next-open engine, so its results must not be interpreted as broker-fill simulation. The previously reported performance has not been independently reproduced yet.
+
+## SPY benchmark standard
+
+See [SPY Benchmark Review](docs/SPY_BENCHMARK_REVIEW.md) for project-wide comparison gates and validation requirements for CRT, MA89, and IFVG.
 
 ## Quick start
 
@@ -59,7 +76,7 @@ pytest
 ruff check .
 ```
 
-## Run an experiment
+## Run the MA89 experiment
 
 Prepare a CSV with columns:
 
@@ -73,7 +90,7 @@ quantlab --csv path/to/data_4h.csv --window 89 --initial-cash 10000
 
 Optional parameters include `--commission-bps`, `--slippage-bps`, `--periods-per-year`, and `--output-dir`. The CLI writes an equity curve, trade ledger, and metrics CSV to `reports/generated`.
 
-See [the experiment guide](examples/run_ma89_channel.md) and [research methodology](docs/methodology.md).
+See [the MA89 experiment guide](examples/run_ma89_channel.md) and [research methodology](docs/methodology.md).
 
 ## Repository structure
 
@@ -82,25 +99,16 @@ src/quantlab/
   data/          OHLCV validation
   indicators/    moving-average calculations
   strategies/    explicit strategy rules
-  backtest/      portfolio simulation
+  backtest/      generic single-asset portfolio simulation
   metrics/       performance and risk statistics
 tests/           automated tests
 docs/             methodology and assumptions
 examples/         reproducible experiment instructions
 ```
 
-## Roadmap
-
-1. Add benchmark comparison and trade-level diagnostics.
-2. Add train/validation/test splits and walk-forward evaluation.
-3. Add parameter sensitivity and bootstrap confidence intervals.
-4. Add data adapters with documented licensing and adjustment policies.
-5. Add portfolio-level position sizing and exposure constraints.
-6. Add optional research modules for momentum, volatility, and mean reversion.
-
 ## Limitations
 
-The current simulator is intentionally small. It assumes fractional units and modeled fills at the next bar's open. It does not yet model bid/ask spread dynamics, market impact, partial fills, dividends, corporate actions, funding, taxes, or broker-specific constraints. Annualization depends on the instrument and timeframe; choose it explicitly.
+The generic simulator assumes fractional units and modeled fills at the next bar's open. It does not model bid/ask spread dynamics, market impact, partial fills, dividends, corporate actions, funding, taxes, or broker-specific constraints. The CRT module reproduces the source script's portfolio-return convention rather than fill-level cash accounting. Annualization depends on the instrument and timeframe; choose it explicitly.
 
 ## Disclaimer
 
