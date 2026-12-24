@@ -12,9 +12,11 @@ dependencies = ["numpy>=1.26", "pandas>=2.2"]
 
 [project.scripts]
 quantlab = "quantlab.cli:main"
+quantlab-crt-weekly = "quantlab.cli_crt_weekly:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]
+research = ["yfinance>=0.2.50"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
