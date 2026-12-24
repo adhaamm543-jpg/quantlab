@@ -4,6 +4,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import pandas as pd
+
 from quantlab.strategies.crt_weekly import run_crt_weekly_backtest
 
 
