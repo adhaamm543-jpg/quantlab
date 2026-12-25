@@ -4,9 +4,10 @@
 
 The original Colab script is preserved at
 [src/quantlab/strategies/crt_weekly_upgraded.py](../src/quantlab/strategies/crt_weekly_upgraded.py).
-The reusable implementation is in
-[src/quantlab/strategies/crt_weekly.py](../src/quantlab/strategies/crt_weekly.py),
-with a CLI entry point named `quantlab-crt-weekly`.
+The reusable source-faithful implementation is in
+[src/quantlab/strategies/crt_weekly.py](../src/quantlab/strategies/crt_weekly.py).
+A separate execution-timed model is in
+[src/quantlab/strategies/crt_weekly_execution.py](../src/quantlab/strategies/crt_weekly_execution.py).
 
 ## Run
 
@@ -17,13 +18,7 @@ pip install -e ".[research,dev]"
 pytest
 ```
 
-Run the default universe and date range:
-
-```bash
-quantlab-crt-weekly
-```
-
-Override the date range, costs, or output folder:
+Run both calculations on the same adjusted OHLC data:
 
 ```bash
 quantlab-crt-weekly --start 2020-01-01 --end 2026-12-24 \
@@ -32,10 +27,10 @@ quantlab-crt-weekly --start 2020-01-01 --end 2026-12-24 \
 ```
 
 The end date follows yfinance's exclusive-end convention. Reports include
-summary metrics, the CRT/SPY equity curves, weekly signals, switch events,
-and the latest paper watchlist.
+separate summaries/equity curves/signals for both calculation methods, plus
+the original model's paper watchlist.
 
-## Preserved source mechanics
+## Source-faithful calculation
 
 - Universe defaults to NVDA, AAPL, MSFT, AMZN, TSLA, AVGO, AMD, COST, with SPY
   as the benchmark.
@@ -45,26 +40,25 @@ and the latest paper watchlist.
   high/low.
 - Exit condition: prior weekly close < the minimum low of the two-week
   reference window, shifted by two weekly bars.
-- The last state is carried forward until an entry or exit event.
 - Weekly portfolio return is the arithmetic mean across the fixed stock
-  universe of each stock's close-to-close return multiplied by its active
-  signal.
-- Transaction costs follow the original script: average switch count across
-  the fixed stock universe multiplied by fee rate; initial active positions
-  incur an initial proportional fee.
+  universe of close-to-close return multiplied by each active signal.
+- Transaction costs follow the supplied source convention.
 - SPY is buy-and-hold with one initial fee.
 
-## Important modeling caveat
+## Execution-timed calculation
 
-This is a faithful software port of the supplied calculation, not a new
-execution model. In particular, the original accounting does not maintain
-per-symbol cash balances or model fills at weekly opens. It applies signals
-to weekly close-to-close returns and averages over the full stock universe,
-including inactive names as zero-return contributions. Keep this convention
-visible when comparing results. The generic QuantLab single-asset next-open
-engine is deliberately not used because that would change the source
-calculation.
+The source-faithful model applies a signal to a close-to-close return interval
+that begins before the signal could be executed. The separate execution model
+uses the same signal rules but enters/exits at the first weekly open, then
+earns only the open-to-open return through the next week. Each stock retains
+a fixed 1/N portfolio slot; inactive slots remain cash. It does not reweight
+active positions or use leverage.
 
-The strategy remains research-only. The earlier reported performance figures
-are not automatically reproduced by this integration; re-run against the
-same data snapshot and compare exact outputs before treating them as valid.
+## Limitations
+
+Both models remain research-only. The execution-timed model assumes fills at
+weekly opens and does not model spread, slippage, partial fills, market impact,
+taxes, or broker-specific execution. Adjusted OHLC data, missing observations,
+survivorship bias, and universe selection still require review. Historical
+performance must be re-run from a recorded data snapshot before conclusions
+are drawn.
