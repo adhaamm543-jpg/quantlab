@@ -173,9 +173,9 @@ def main() -> None:
 
     print("=== Source-faithful CRT / SPY ===")
     print(original.summary.to_string())
-    print("\\n=== Execution-timed CRT / SPY (next weekly open) ===")
+    print("\n=== Execution-timed CRT / SPY (next weekly open) ===")
     print(execution.summary.to_string())
-    print(f"\\nSaved reports to: {output.resolve()}")
+    print(f"\nSaved reports to: {output.resolve()}")
 
 
 if __name__ == "__main__":
