@@ -35,7 +35,7 @@ def _weekly_open(open_daily: pd.DataFrame, tickers: list[str]) -> pd.DataFrame:
     missing = [ticker for ticker in tickers if ticker not in open_daily.columns]
     if missing:
         raise ValueError(f"open data is missing tickers: {missing}")
-    return open_daily[tickers].copy().ffill().resample("W-FRI").first().dropna(how="all")
+    return open_daily[tickers].copy().resample("W-FRI").first().dropna(how="all")
 
 
 def _metrics(curve: pd.Series, label: str, initial_cash: float, switch_count: int) -> dict:
