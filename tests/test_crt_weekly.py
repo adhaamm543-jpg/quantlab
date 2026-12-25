@@ -63,3 +63,47 @@ def test_invalid_costs_and_missing_spy_are_rejected():
         run_crt_weekly_backtest(close, high, low, fee_rate=-0.01, tickers=TICKERS)
     with pytest.raises(ValueError, match="SPY"):
         build_weekly_signals(close[["AAA"]], high[["AAA"]], low[["AAA"]], tickers=("AAA",))
+
+
+def test_snapshot_loader_round_trips_saved_ohlc_and_metadata(tmp_path):
+    import json
+
+    from quantlab.cli_crt_weekly import _read_snapshot
+
+    dates = pd.bdate_range("2024-01-02", periods=3)
+    expected = pd.DataFrame({"AAA": [10.1, 10.2, 10.3], "SPY": [100.1, 100.2, 100.3]}, index=dates)
+    for field in ("open", "close", "high", "low"):
+        expected.to_csv(tmp_path / f"adjusted_{field}.csv", index_label="Date")
+    metadata = {
+        "start": "2024-01-01",
+        "end_exclusive": "2024-02-01",
+        "tickers": ["AAA", "SPY"],
+        "fee_rate": 0.005,
+        "buffer": 0.005,
+        "initial_cash": 10000.0,
+    }
+    (tmp_path / "run_metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
+
+    loaded_metadata, panels = _read_snapshot(tmp_path)
+
+    assert loaded_metadata == metadata
+    for field in ("open", "close", "high", "low"):
+        pd.testing.assert_frame_equal(panels[field], expected)
+
+
+def test_snapshot_loader_rejects_missing_ohlc_file(tmp_path):
+    import json
+
+    from quantlab.cli_crt_weekly import _read_snapshot
+
+    metadata = {
+        "start": "2024-01-01",
+        "end_exclusive": "2024-02-01",
+        "tickers": ["AAA", "SPY"],
+        "fee_rate": 0.005,
+        "buffer": 0.005,
+        "initial_cash": 10000.0,
+    }
+    (tmp_path / "run_metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
+    with pytest.raises(SystemExit, match="Snapshot OHLC file not found"):
+        _read_snapshot(tmp_path)
