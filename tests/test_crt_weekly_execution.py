@@ -28,6 +28,17 @@ def test_execution_model_uses_next_week_open_to_open_returns():
     assert "transaction_cost" in result.equity
     assert result.equity.index.equals(result.signals.index[1:])
 
+    # Benchmark returns must be calculated from weekly first-open to
+    # following-week first-open, not from close-to-close prices.
+    weekly_open = open_.resample("W-FRI").first()
+    expected_spy = (
+        weekly_open.loc[result.signals.index, "SPY"].shift(-1)
+        .div(weekly_open.loc[result.signals.index, "SPY"]).sub(1.0).iloc[:-1]
+    )
+    np.testing.assert_allclose(
+        result.equity["spy_return"].to_numpy(), expected_spy.to_numpy()
+    )
+
 
 def test_execution_model_rejects_missing_spy():
     index = pd.bdate_range("2023-01-02", periods=20)
