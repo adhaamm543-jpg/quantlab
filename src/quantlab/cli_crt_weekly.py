@@ -1,4 +1,4 @@
-"""CLI runner for the CRT Weekly Upgraded multi-asset research strategy."""
+"""CLI runner for source-faithful and execution-timed CRT weekly tests."""
 from __future__ import annotations
 
 import argparse
@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from quantlab.strategies.crt_weekly import run_crt_weekly_backtest
+from quantlab.strategies.crt_weekly_execution import run_crt_weekly_execution_backtest
 
 
 DEFAULT_TICKERS = ("NVDA", "AAPL", "MSFT", "AMZN", "TSLA", "AVGO", "AMD", "COST", "SPY")
@@ -28,7 +29,7 @@ def _extract_field(raw: pd.DataFrame, field: str) -> pd.DataFrame:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Run the CRT Weekly Upgraded multi-stock backtest."
+        description="Run source-faithful and next-open CRT weekly backtests."
     )
     parser.add_argument("--start", default="2020-01-01")
     parser.add_argument("--end", default="2026-12-24", help="yfinance end date is exclusive")
@@ -61,36 +62,43 @@ def main() -> None:
     if raw.empty:
         raise SystemExit("No market data was returned; check tickers and date range.")
 
+    open_ = _extract_field(raw, "Open")
     close = _extract_field(raw, "Close")
     high = _extract_field(raw, "High")
     low = _extract_field(raw, "Low")
-    result = run_crt_weekly_backtest(
-        close,
-        high,
-        low,
-        start_date=args.start,
-        end_date=args.end,
-        initial_cash=args.cash,
-        fee_rate=args.fee_rate,
-        buffer=args.buffer,
-        tickers=tuple(args.tickers),
+    common = set(open_.columns) & set(close.columns) & set(high.columns) & set(low.columns)
+    missing = sorted(set(args.tickers) - common)
+    if missing:
+        raise SystemExit(f"Downloaded OHLC data is incomplete for: {missing}")
+    tickers = tuple(args.tickers)
+
+    original = run_crt_weekly_backtest(
+        close, high, low, start_date=args.start, end_date=args.end,
+        initial_cash=args.cash, fee_rate=args.fee_rate, buffer=args.buffer,
+        tickers=tickers,
+    )
+    execution = run_crt_weekly_execution_backtest(
+        open_, close, high, low, start_date=args.start, end_date=args.end,
+        initial_cash=args.cash, fee_rate=args.fee_rate, buffer=args.buffer,
+        tickers=tickers,
     )
 
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
-    result.summary.to_csv(output / "summary.csv")
-    result.equity.to_csv(output / "equity_curve.csv")
-    result.watchlist.to_csv(output / "watchlist.csv")
-    result.signals.to_csv(output / "weekly_signals.csv")
-    result.switches.to_csv(output / "weekly_switches.csv")
+    original.summary.to_csv(output / "source_faithful_summary.csv")
+    original.equity.to_csv(output / "source_faithful_equity.csv")
+    original.watchlist.to_csv(output / "watchlist.csv")
+    original.signals.to_csv(output / "source_faithful_signals.csv")
+    original.switches.to_csv(output / "source_faithful_switches.csv")
+    execution.summary.to_csv(output / "next_open_summary.csv")
+    execution.equity.to_csv(output / "next_open_equity.csv")
+    execution.signals.to_csv(output / "next_open_signals.csv")
+    execution.switches.to_csv(output / "next_open_switches.csv")
 
-    print("=== CRT Weekly Upgraded / SPY Benchmark ===")
-    print(result.summary.to_string())
-    print(
-        f"\n=== Paper watchlist as of {result.watchlist.attrs['as_of']} "
-        f"(previous week: {result.watchlist.attrs['previous_week']}) ==="
-    )
-    print(result.watchlist.to_string())
+    print("=== Source-faithful CRT / SPY ===")
+    print(original.summary.to_string())
+    print("\n=== Execution-timed CRT / SPY (next weekly open) ===")
+    print(execution.summary.to_string())
     print(f"\nSaved reports to: {output.resolve()}")
 
 
