@@ -30,6 +30,21 @@ The end date follows yfinance's exclusive-end convention. Reports include
 separate summaries/equity curves/signals for both calculation methods, plus
 the original model's paper watchlist.
 
+## Replaying a saved data snapshot
+
+A download run saves four adjusted OHLC panels and `run_metadata.json` in the
+output directory. Replay those exact inputs without contacting yfinance:
+
+```bash
+quantlab-crt-weekly --data-dir reports/crt_weekly \
+  --output-dir reports/crt_weekly_replay
+```
+
+When `--data-dir` is supplied, the snapshot metadata is authoritative for
+dates, tickers, initial cash, fee rate, and breakout buffer. The replay writes
+a fresh set of reports and copies the input panels into the output directory.
+Keep the original snapshot unchanged as the audit record.
+
 ## Source-faithful calculation
 
 - Universe defaults to NVDA, AAPL, MSFT, AMZN, TSLA, AVGO, AMD, COST, with SPY
