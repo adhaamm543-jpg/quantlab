@@ -2,8 +2,8 @@
 
 Signals are confirmed using information available at the prior Friday close,
 then entered/exited at the next week's first available open. Positions earn
-open-to-open returns over the following weekly interval. This is a separate
-model from the source-faithful close-to-close calculation in crt_weekly.py.
+open-to-open returns over the following weekly interval. This is separate from
+the source-faithful close-to-close calculation in crt_weekly.py.
 """
 from __future__ import annotations
 
@@ -108,11 +108,14 @@ def run_crt_weekly_execution_backtest(
     if len(open_w) < 2:
         raise ValueError("At least two weekly opens are required in the selected date range")
 
+    # A signal stamped at week t is known before that week's first open.
+    # It earns only the return from open(t) to open(t+1).
     interval_returns = open_w[stocks].shift(-1).div(open_w[stocks]).sub(1.0).iloc[:-1]
     held_signals = signals.iloc[:-1]
     changes = signals.astype(int).diff().abs().fillna(0)
     initial_entries = int(signals.iloc[0].sum())
-    fees = changes.iloc[:-1].sum(axis=1).div(len(stocks)).mul(fee_rate)
+    executed_changes = changes.iloc[:-1]
+    fees = executed_changes.sum(axis=1).div(len(stocks)).mul(fee_rate)
     fees.iloc[0] += initial_entries / len(stocks) * fee_rate
 
     gross_returns = interval_returns.mul(held_signals).mean(axis=1)
@@ -125,7 +128,7 @@ def run_crt_weekly_execution_backtest(
     spy_curve = initial_cash * (1.0 - fee_rate) * (1.0 + spy_returns).cumprod()
     spy_curve.index = equity_index
 
-    switch_count = int(changes.sum().sum()) + initial_entries
+    switch_count = int(executed_changes.sum().sum()) + initial_entries
     summary = pd.DataFrame(
         [
             _metrics(crt_curve, "CRT Weekly / Next Open", initial_cash, switch_count),
@@ -147,5 +150,5 @@ def run_crt_weekly_execution_backtest(
         summary=summary,
         equity=equity,
         signals=signals,
-        switches=changes,
+        switches=executed_changes,
     )
