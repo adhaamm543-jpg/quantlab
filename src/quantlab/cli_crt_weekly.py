@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -85,6 +86,29 @@ def main() -> None:
 
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
+
+    # Persist exact input panels to make this run reproducible.
+    for field, panel in (
+        ("open", open_), ("close", close), ("high", high), ("low", low)
+    ):
+        panel.to_csv(output / f"adjusted_{field}.csv")
+
+    metadata = {
+        "start": args.start,
+        "end_exclusive": args.end,
+        "tickers": list(tickers),
+        "auto_adjust": True,
+        "fee_rate": args.fee_rate,
+        "buffer": args.buffer,
+        "initial_cash": args.cash,
+        "yfinance_version": yf.__version__,
+        "price_data": "adjusted OHLC downloaded by yfinance",
+        "note": "CSV files in this directory are the exact input panels for this run.",
+    }
+    (output / "run_metadata.json").write_text(
+        json.dumps(metadata, indent=2), encoding="utf-8"
+    )
+
     original.summary.to_csv(output / "source_faithful_summary.csv")
     original.equity.to_csv(output / "source_faithful_equity.csv")
     original.watchlist.to_csv(output / "watchlist.csv")
