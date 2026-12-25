@@ -72,6 +72,7 @@ def test_snapshot_loader_round_trips_saved_ohlc_and_metadata(tmp_path):
 
     dates = pd.bdate_range("2024-01-02", periods=3)
     expected = pd.DataFrame({"AAA": [10.1, 10.2, 10.3], "SPY": [100.1, 100.2, 100.3]}, index=dates)
+    expected.index.name = "Date"
     for field in ("open", "close", "high", "low"):
         expected.to_csv(tmp_path / f"adjusted_{field}.csv", index_label="Date")
     metadata = {
